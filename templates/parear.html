@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block titulo %}Liberar {{ 'computador' if cv and cv.tipo == 'computador' else 'celular' }} · Fotos do Armazém{% endblock %}
+{% block corpo %}
+{% set computador = cv and cv.tipo == 'computador' %}
+<main class="entrar">
+  <img src="{{ url_for('static', filename='logo-96.png') }}" alt="" width="64" height="64">
+  <h1>Fotos do Armazém</h1>
+  {% if cv %}
+  <form method="post" class="cartao">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+    {% if computador %}
+    <p class="suave">Este computador vai consultar as fotos como</p>
+    <p class="nome-aparelho">{{ cv.nome }}</p>
+    <button class="btn primario grande">Liberar este computador</button>
+    {% else %}
+    <p class="suave">Este celular vai enviar fotos como</p>
+    <p class="nome-aparelho">{{ cv.nome }}</p>
+    <button class="btn primario grande">Liberar este celular</button>
+    {% endif %}
+  </form>
+  <p class="suave pequeno">Depois disso não precisa de senha. Abra sempre neste mesmo navegador.</p>
+  {% else %}
+  <div class="cartao">
+    {% if erro %}
+    <h2>Não foi possível liberar</h2>
+    <p class="suave">{{ erro }}</p>
+    {% else %}
+    <h2>Este link não vale mais</h2>
+    <p class="suave">Ele já foi usado ou passou do tempo. Peça ao TI para gerar outro.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

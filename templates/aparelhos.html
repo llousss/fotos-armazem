@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block titulo %}Aparelhos · Fotos do Armazém{% endblock %}
+
+{% macro icone(tipo) -%}
+{% if tipo == 'computador' -%}
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>
+{%- else -%}
+<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10.5 18.5h3"/></svg>
+{%- endif %}
+{%- endmacro %}
+
+{% macro linha(a) %}
+<li class="ap{{ ' inativo' if not a.ativo }}{{ ' parado' if a.parado }}">
+  <span class="ap-icone {{ a.tipo }}" title="{{ a.tipo|capitalize }}">{{ icone(a.tipo) }}</span>
+  <div class="ap-info">
+    <p class="ap-nome"><strong>{{ a.nome }}</strong>
+      {% if este and este.id == a.id %}<span class="selo info">Este navegador</span>{% endif %}
+      {% if a.parado %}<span class="selo alerta">Sem uso há mais de {{ dias_sem_uso }} dias</span>{% endif %}
+    </p>
+    <p class="ap-meta suave pequeno">
+      <span>{{ a.tipo|capitalize }}</span>
+      {% if a.ativo %}
+      <span title="{{ a.criado_em|quando }}">Liberado {{ a.criado_em|ha }}</span>
+      <span title="{{ a.ultimo_uso|quando }}">Último uso: {{ a.ultimo_uso|ha if a.ultimo_uso else 'nunca' }}</span>
+      {% else %}
+      <span title="{{ a.revogado_em|quando }}">Bloqueado {{ a.revogado_em|ha }}</span>
+      <span title="{{ a.ultimo_uso|quando }}">Último uso: {{ a.ultimo_uso|ha if a.ultimo_uso else 'nunca' }}</span>
+      {% endif %}
+    </p>
+  </div>
+  <div class="ap-acoes">
+    <details class="renomear">
+      <summary class="btn pequeno">Renomear</summary>
+      <form method="post" action="{{ url_for('renomear', ap_id=a.id) }}" class="form-renomear">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <input name="nome" value="{{ a.nome }}" maxlength="30" minlength="2" required aria-label="Novo nome de {{ a.nome }}" autocomplete="off">
+        <button class="btn pequeno primario">Salvar</button>
+      </form>
+    </details>
+    {% if a.ativo %}
+    <form method="post" action="{{ url_for('revogar', ap_id=a.id) }}" data-confirmar="Bloquear “{{ a.nome }}”? O acesso é cortado na hora. Depois dá para reativar sem liberar de novo.">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn pequeno perigo">Bloquear</button>
+    </form>
+    {% else %}
+    <form method="post" action="{{ url_for('reativar', ap_id=a.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn pequeno">Reativar</button>
+    </form>
+    <form method="post" action="{{ url_for('excluir', ap_id=a.id) }}" data-confirmar="Excluir “{{ a.nome }}” da lista? Não dá para desfazer: para usar esse aparelho de novo, será preciso liberar outra vez.">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn pequeno perigo">Excluir</button>
+    </form>
+    {% endif %}
+  </div>
+</li>
+{% endmacro %}
+
+{% macro grupo(id, titulo, lista, vazio, dica='') %}
+<section class="cartao grupo" id="{{ id }}">
+  <div class="cab-grupo">
+    <h2>{{ titulo }} <span class="contagem">{{ lista|length }}</span></h2>
+    {% if dica %}<p class="suave pequeno">{{ dica }}</p>{% endif %}
+  </div>
+  {% if lista %}
+  <ul class="aparelhos">{% for a in lista %}{{ linha(a) }}{% endfor %}</ul>
+  {% else %}
+  <p class="suave pequeno vazio-grupo">{{ vazio }}</p>
+  {% endif %}
+</section>
+{% endmacro %}
+
+{% block corpo %}
+<main class="conteudo largo">
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+  <p class="aviso {{ 'ok' if cat == 'ok' else 'erro' }}" role="{{ 'status' if cat == 'ok' else 'alert' }}">{{ msg }}</p>
+  {% endfor %}
+
+  {% if url %}
+  <section class="cartao qr-bloco">
+    {% if qr %}
+    <div class="qr" role="img" aria-label="QR code de liberação">{{ qr }}</div>
+    <div class="qr-texto">
+      <h2>Liberar o celular “{{ nome_convite }}”</h2>
+      <ol class="passos">
+        <li>Conecte o celular no Wi-Fi da empresa.</li>
+        <li>Aponte a câmera para o QR code e abra o link.</li>
+        <li>Toque em <strong>Liberar este celular</strong>.</li>
+      </ol>
+      <p class="suave pequeno">Vale {{ minutos }} minutos e um aparelho só. Dica: depois, adicione a página à tela inicial do celular.</p>
+      <p class="suave pequeno url">{{ url }}</p>
+      <a class="btn" href="{{ url_for('tela_aparelhos') }}">Pronto, ver aparelhos</a>
+    </div>
+    {% else %}
+    <div class="qr-texto">
+      <h2>Liberar o computador “{{ nome_convite }}”</h2>
+      <ol class="passos">
+        <li>No outro computador (rede da empresa), abra este link no navegador que a pessoa vai usar.</li>
+        <li>Clique em <strong>Liberar este computador</strong>.</li>
+      </ol>
+      <div class="copiar">
+        <input id="link-convite" value="{{ url }}" readonly aria-label="Link de liberação">
+        <button type="button" class="btn primario" data-copiar="link-convite">Copiar link</button>
+      </div>
+      <p class="suave pequeno">Vale {{ minutos }} minutos e um computador só. Envie pelo chat interno ou e-mail da empresa.</p>
+      <a class="btn" href="{{ url_for('tela_aparelhos') }}">Pronto, ver aparelhos</a>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <div class="duas-colunas">
+    <section class="cartao">
+      <h2>Liberar um aparelho</h2>
+      {% if local %}<p class="aviso alerta">Você abriu por <code>localhost</code>: os outros aparelhos não alcançam esse endereço. Abra esta tela pelo IP do servidor ou defina <code>URL_PUBLICA</code> no <code>.env</code>.</p>{% endif %}
+      {% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+      <form method="post" action="{{ url_for('novo_convite') }}" class="form-liberar">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <fieldset class="tipos">
+          <legend>Tipo</legend>
+          <label class="tipo"><input type="radio" name="tipo" value="celular" {{ 'checked' if (tipo or 'celular') == 'celular' }}>
+            <span>{{ icone('celular') }}<strong>Celular</strong><small>Envia e consulta · QR code</small></span></label>
+          <label class="tipo"><input type="radio" name="tipo" value="computador" {{ 'checked' if tipo == 'computador' }}>
+            <span>{{ icone('computador') }}<strong>Computador</strong><small>Só consulta · link</small></span></label>
+        </fieldset>
+        <label>Nome do aparelho
+          <input name="nome" value="{{ nome or '' }}" maxlength="30" required placeholder="Ex.: Celular Doca 1" autocomplete="off">
+        </label>
+        <button class="btn primario">Gerar convite</button>
+      </form>
+      <p class="suave pequeno">O nome aparece no arquivo de cada foto enviada, para saber de qual celular ela veio. Convite vale {{ minutos }} minutos e um uso só.</p>
+    </section>
+
+    <section class="cartao">
+      <h2>Este computador</h2>
+      {% if este %}
+      <div class="este">
+        <span class="ap-icone {{ este.tipo }}">{{ icone(este.tipo) }}</span>
+        <div>
+          <p class="ap-nome"><strong>{{ este.nome }}</strong></p>
+          <p class="suave pequeno">Este navegador já está liberado como {{ este.tipo }}. Ao sair da área do TI ele continua {{ 'enviando e consultando' if este.tipo == 'celular' else 'consultando' }} as fotos.</p>
+        </div>
+      </div>
+      {% else %}
+      <p class="suave pequeno">Libera o navegador em que você está agora para consultar as fotos, sem senha. Ao sair da área do TI, ele continua com acesso só à consulta.</p>
+      <form method="post" action="{{ url_for('liberar_este_computador') }}" class="form-liberar">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>Nome deste computador
+          <input name="nome" maxlength="30" required placeholder="Ex.: PC Faturamento" autocomplete="off">
+        </label>
+        <button class="btn">{{ icone('computador') }}Liberar este computador</button>
+      </form>
+      {% endif %}
+    </section>
+  </div>
+
+  <nav class="resumo" aria-label="Grupos de aparelhos">
+    <a href="#celulares">{{ icone('celular') }}<strong>{{ grupos.celulares|length }}</strong> celular{{ 'es' if grupos.celulares|length != 1 }}</a>
+    <a href="#computadores">{{ icone('computador') }}<strong>{{ grupos.computadores|length }}</strong> computador{{ 'es' if grupos.computadores|length != 1 }}</a>
+    <a href="#bloqueados" class="{{ 'zero' if not grupos.bloqueados }}"><strong>{{ grupos.bloqueados|length }}</strong> bloqueado{{ 's' if grupos.bloqueados|length != 1 }}</a>
+  </nav>
+
+  {{ grupo('celulares', 'Celulares', grupos.celulares, 'Nenhum celular liberado. Gere um convite do tipo Celular acima.', 'Enviam e consultam fotos.') }}
+  {{ grupo('computadores', 'Computadores', grupos.computadores, 'Nenhum computador liberado. Use “Liberar este computador” ou gere um convite do tipo Computador.', 'Só consultam as fotos.') }}
+  {{ grupo('bloqueados', 'Bloqueados', grupos.bloqueados, 'Nenhum aparelho bloqueado.', 'Sem acesso. Reative para voltar a usar sem liberar de novo, ou exclua da lista.') }}
+</main>
+<script src="{{ url_for('static', filename='app.js', v=versao_static) }}"></script>
+{% endblock %}

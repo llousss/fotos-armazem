@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#1d5fd0">
+  <title>{% block titulo %}Fotos do Armazém{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo-32.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='logo-96.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css', v=versao_static) }}">
+</head>
+<body class="{% block classe_body %}{% endblock %}">
+{% if aparelho or ti %}
+<header class="topo">
+  <img src="{{ url_for('static', filename='logo-32.png') }}" alt="" width="24" height="24">
+  <nav class="abas">
+    {% if celular %}<a href="{{ url_for('inicio') }}" class="{{ 'ativa' if request.endpoint == 'inicio' }}">Enviar fotos</a>{% endif %}
+    <a href="{{ url_for('consultar') }}" class="{{ 'ativa' if request.endpoint == 'consultar' }}">Consultar</a>
+    {% if ti %}<a href="{{ url_for('tela_aparelhos') }}" class="{{ 'ativa' if request.endpoint in ('tela_aparelhos', 'novo_convite') }}">Aparelhos</a>{% endif %}
+  </nav>
+  {% if ti %}
+  <form method="post" action="{{ url_for('sair') }}" class="sair">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button class="link">TI · sair</button>
+  </form>
+  {% else %}
+  <span class="quem" title="Nome deste {{ 'celular' if celular else 'computador' }}">{{ aparelho.nome }}</span>
+  {% endif %}
+</header>
+{% endif %}
+{% block corpo %}{% endblock %}
+</body>
+</html>

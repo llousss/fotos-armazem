@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}Fotos do Armazém{% endblock %}
+{% block corpo %}
+<main class="entrar">
+  <img src="{{ url_for('static', filename='logo-96.png') }}" alt="" width="64" height="64">
+  <h1>Fotos do Armazém</h1>
+  <div class="cartao">
+    <h2>Este celular ainda não está liberado</h2>
+    <p class="suave">Peça ao TI o QR code de liberação e aponte a câmera para ele. É uma vez só: depois é só abrir e tirar as fotos.</p>
+  </div>
+  <p class="pequeno"><a href="{{ url_for('entrar_ti') }}">Sou do TI</a></p>
+</main>
+{% endblock %}

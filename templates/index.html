@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block corpo %}
+<main class="conteudo" data-max-px="{{ max_px }}" data-worker="{{ url_for('static', filename='preparo.js', v=versao_static) }}">
+  <p class="aviso ok" id="concluido" role="status" hidden></p>
+
+  <section class="cartao">
+    <label for="carga">Carga</label>
+    <input id="carga" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="40"
+           placeholder="Nº da carga, NF ou cliente">
+    <p class="suave pequeno" id="dica-carga">Digite a carga antes de tirar as fotos.</p>
+
+    <div class="botoes-foto">
+      <label class="btn primario grande" id="btn-camera" aria-disabled="true">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        Tirar foto
+        <input type="file" accept="image/*" capture="environment" id="camera" class="oculto" disabled>
+      </label>
+      <label class="btn grande" id="btn-galeria" aria-disabled="true">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>
+        Da galeria
+        <input type="file" accept="image/*" multiple id="galeria" class="oculto" disabled>
+      </label>
+    </div>
+  </section>
+
+  <section id="envio" hidden>
+    <div class="cab-envio">
+      <h2>Carga <span id="carga-atual"></span></h2>
+      <span class="selo" id="status-envio"></span>
+    </div>
+    <div class="barra" id="barra" role="progressbar" aria-label="Envio das fotos" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <p class="suave pequeno" id="aviso-lote" role="status" hidden></p>
+    <ul class="grade" id="grade"></ul>
+    <div class="acoes-lote">
+      <button type="button" class="btn primario grande" id="finalizar">Finalizar carga</button>
+      <div class="linha-lote">
+        <span class="suave pequeno">Só entra na consulta depois de finalizar.</span>
+        <button type="button" class="link perigo" id="descartar">Descartar tudo</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="cartao">
+    <div class="cab-envio">
+      <h2>Finalizadas hoje</h2>
+      <button type="button" class="link" id="atualizar">Atualizar</button>
+    </div>
+    <ul class="lista" id="hoje"><li class="suave">Carregando…</li></ul>
+  </section>
+</main>
+<script src="{{ url_for('static', filename='app.js', v=versao_static) }}"></script>
+{% endblock %}

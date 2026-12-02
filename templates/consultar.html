@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block titulo %}Consultar · Fotos do Armazém{% endblock %}
+{% block corpo %}
+<main class="conteudo largo">
+  <form method="get" class="filtros">
+    <label>Dia
+      <select name="data" data-enviar-ao-mudar>
+        {% for d in dias %}<option value="{{ d }}" {{ 'selected' if d == data }}>{{ d[8:10] }}/{{ d[5:7] }}/{{ d[0:4] }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Carga
+      <input name="carga" value="{{ busca }}" placeholder="Buscar" autocomplete="off">
+    </label>
+    <button class="btn">Filtrar</button>
+  </form>
+
+  <p class="suave">{{ data_br }} · {{ cargas|length }} carga{{ 's' if cargas|length != 1 }} · {{ total }} foto{{ 's' if total != 1 }}</p>
+
+  {% for c in cargas %}
+  <section class="cartao">
+    <div class="cab-envio">
+      <h2>{{ c.carga }}</h2>
+      <a class="btn" href="{{ url_for('baixar', data=data, carga=c.carga) }}">Baixar .zip</a>
+    </div>
+    <p class="suave pequeno">{{ c.fotos|length }} foto{{ 's' if c.fotos|length != 1 }} · última às {{ c.ultima }}{% if c.colaboradores %} · {{ c.colaboradores|join(', ') }}{% endif %}</p>
+    <ul class="grade">
+      {% for f in c.fotos %}
+      <li><a href="{{ url_for('foto', data=data, carga=c.carga, nome=f) }}" target="_blank" rel="noopener">
+        <img src="{{ url_for('miniatura', data=data, carga=c.carga, nome=f) }}" alt="{{ f }}" loading="lazy" decoding="async" width="400" height="400"></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% else %}
+  <section class="cartao vazio"><p class="suave">Nenhuma foto {{ 'com essa carga ' if busca }}neste dia.</p></section>
+  {% endfor %}
+</main>
+<script src="{{ url_for('static', filename='app.js', v=versao_static) }}"></script>
+{% endblock %}

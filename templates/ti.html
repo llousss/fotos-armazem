@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block titulo %}TI · Fotos do Armazém{% endblock %}
+{% block corpo %}
+<main class="entrar">
+  <img src="{{ url_for('static', filename='logo-96.png') }}" alt="" width="64" height="64">
+  <h1>Área do TI</h1>
+  <p class="suave">Liberar celulares e computadores e consultar as fotos.</p>
+  {% if ligada %}
+  <form method="post" class="cartao">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    {% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+    <label for="senha">Senha do TI</label>
+    <input id="senha" name="senha" type="password" autocomplete="current-password" maxlength="200" required autofocus>
+    <button class="btn primario grande">Entrar</button>
+  </form>
+  {% else %}
+  <div class="cartao">
+    <p class="aviso alerta">Área do TI desligada: defina <code>ADMIN_SENHA</code> (mínimo {{ senha_min }} caracteres) no <code>.env</code> e reinicie o sistema.</p>
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

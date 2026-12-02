@@ -1,0 +1,5 @@
+flask
+waitress
+python-dotenv
+segno
+pillow
