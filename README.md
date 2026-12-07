@@ -1,5 +1,7 @@
 # Fotos do armazém
 
+[![testes](https://github.com/llousss/fotos-armazem/actions/workflows/testes.yml/badge.svg)](https://github.com/llousss/fotos-armazem/actions/workflows/testes.yml)
+
 Página web aberta no navegador do celular que envia as fotos de conferência da carga para uma pasta do servidor, sem cabo e sem aplicativo instalado.
 
 > Cópia anonimizada de um sistema em produção numa transportadora: nomes, dados e endereços foram trocados; a lógica é a original.
@@ -23,6 +25,19 @@ flowchart LR
 - O conferente digita a carga e tira ou escolhe as fotos (lotes de 40–50 de uma vez). Cada foto é reduzida no próprio aparelho por Web Workers (`static/preparo.js`) e sobe assim que é escolhida, até 4 ao mesmo tempo, para um rascunho daquele aparelho no servidor. Falha de rede tenta de novo; recarregar a página retoma o rascunho.
 - **Finalizar carga** só move os arquivos do rascunho para `FOTOS_DIR\AAAA-MM-DD\<CARGA>\<CARGA>_HHMMSS_<APARELHO>_NN.jpg`. Rascunho esquecido por 7 dias é apagado ao iniciar e, depois, no máximo uma vez por dia durante o uso.
 - No escritório, a pasta é aberta pelo Explorer (compartilhamento somente leitura) ou pela tela Consultar, que lista por dia, busca por carga e baixa um `.zip`. Um computador também pode ser liberado só para consulta.
+
+## Telas
+
+Capturas do sistema rodando localmente com pastas descartáveis; fotos (imagens geradas por script), cargas e aparelhos são fictícios.
+
+![Tela de envio](docs/telas/envio.png)
+*Celular liberado: digita a carga, tira ou escolhe as fotos e vê as cargas finalizadas no dia.*
+
+![Consulta de fotos](docs/telas/consulta.png)
+*Consulta por dia e carga, com miniaturas e download da carga em .zip.*
+
+![Aparelhos](docs/telas/aparelhos.png)
+*Área do TI: convite de uso único (QR para celular, link para computador) e lista de aparelhos liberados e bloqueados.*
 
 ## Decisões técnicas
 
@@ -65,6 +80,8 @@ python -m pytest
 
 35 testes cobrem: entrada sem pareamento, convite de uso único e expirado, bloqueio e reativação de aparelho, nome único, computador só com consulta, CSRF, bloqueio por senha errada, envio com tipo conferido pelo conteúdo, rascunho, finalizar e descartar, limpeza de rascunhos velhos, caminhos inválidos, consulta por dia e `.zip`, migração do banco antigo e a linha de comando.
 
+O GitHub Actions (`.github/workflows/testes.yml`) roda a suíte em `windows-latest` a cada push na `main` e em todo pull request.
+
 ## Estrutura
 
 ```text
@@ -76,6 +93,7 @@ static/app.js        fila de envio no celular (progresso, tentar de novo)
 static/preparo.js    Web Worker que reduz e comprime as fotos
 templates/           telas (envio, consulta, aparelhos, área do TI)
 tests/               pytest + servidor de teste local
+docs/telas/          capturas de tela com dados fictícios
 ```
 
 ---
